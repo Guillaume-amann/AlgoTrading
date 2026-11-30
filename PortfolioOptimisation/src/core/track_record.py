@@ -13,6 +13,9 @@ from AlgoTrading.PortfolioOptimisation.src.core.positions import (
     external_flows, portfolio_value, time_weighted_returns)
 
 BASE_NAV = 100.0
+# On top of the money its trades put in, the Demo account subscribed EUR 10,000 at inception
+# and EUR 5,000 a year before the latest NAV (the subscriptions the demo has always shown).
+DEMO_SUBSCRIPTIONS = (("inception", 10_000.0), ("a year ago", 5_000.0))
 
 
 def unitise(holdings: pd.DataFrame, prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -40,6 +43,17 @@ def unitise(holdings: pd.DataFrame, prices: pd.DataFrame) -> tuple[pd.DataFrame,
         "units": (flows.abs() / nav.reindex(flows.index)).to_numpy(),
     })
     return pd.DataFrame({"date": nav.index, "nav": nav.to_numpy(), "value": value.loc[start:].to_numpy()}), transactions
+
+
+def demo_subscriptions(nav: pd.DataFrame) -> pd.DataFrame:
+    """DEMO_SUBSCRIPTIONS as transactions at the NAV: inception = the first NAV day, a year
+    ago = the first NAV day at most 365 days before the latest one."""
+    dates = pd.DatetimeIndex(nav["date"])
+    navs = pd.Series(nav["nav"].to_numpy(), index=dates)
+    year_ago = dates[dates >= dates[-1] - pd.Timedelta(days=365)][0]
+    when = {"inception": dates[0], "a year ago": year_ago}
+    rows = [(when[w], "subscription", amount, amount / navs[when[w]]) for w, amount in DEMO_SUBSCRIPTIONS]
+    return pd.DataFrame(rows, columns=["trade_date", "type", "amount", "units"])
 
 
 def rebase(series: pd.Series, dates: pd.Index, base: float = BASE_NAV) -> pd.Series:

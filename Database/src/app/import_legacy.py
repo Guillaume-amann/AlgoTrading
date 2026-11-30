@@ -1,4 +1,4 @@
-"""Load the old CSV store into Supabase, for the Guest demo client. One-off, safe to re-run.
+"""Load the old CSV store into Supabase, for the Demo account. One-off, safe to re-run.
 
     python3 AlgoTrading/Database/src/app/import_legacy.py                  # client = DEMO_CLIENT_EMAIL
     python3 AlgoTrading/Database/src/app/import_legacy.py --client someone@example.com other/folder

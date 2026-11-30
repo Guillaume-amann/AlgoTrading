@@ -1,14 +1,14 @@
 # Keeps Supabase current every weekday: new assets' metadata, daily prices and exchange rates
-# from Yahoo Finance, then the Guest demo client's real track record published as the fund
+# from Yahoo Finance, then the Demo account's real track record published as the fund
 # (fund_nav, its transactions, fund_holdings). Run by hand, it can also do the one-off import
-# of Database/legacy (assets and every old trade, for the Guest), reload prices from a date,
+# of Database/legacy (assets and every old trade, for the Demo account), reload prices from a date,
 # or snapshot option chains.
 #
 # Repository secrets (Settings -> Secrets and variables -> Actions). Secrets belong to one
 # repository: the first two are the same values as the site repository's.
 #   SUPABASE_DB_PASSWORD   database password (Supabase: Project Settings -> Database)
 #   SUPABASE_PROJECT_ID    project ref, the <ref> in https://<ref>.supabase.co
-#   DEMO_CLIENT_EMAIL      the Guest demo client's sign-in email
+#   DEMO_CLIENT_EMAIL      the Demo account's email
 #
 # GitHub runners have no IPv6, so this connects through the IPv4 session pooler, like the
 # site's supabase.yml. Logs of a public repository are public: nothing here prints secrets.

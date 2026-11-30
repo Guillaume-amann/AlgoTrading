@@ -8,7 +8,7 @@ machine, from AlgoTrading/.env (git-ignored; see .env.example):
     SUPABASE_POOLER_HOST   optional, the IPv4 session pooler (default below)
     SUPABASE_DB_URL        optional, a full postgresql:// URL instead of the three above,
                            e.g. postgresql://postgres:postgres@127.0.0.1:54322/postgres (local stack)
-    DEMO_CLIENT_EMAIL      the Guest demo client, who owns the AlgoTrading trades
+    DEMO_CLIENT_EMAIL      the Demo account's email: it owns the AlgoTrading trades
 
 This connects as the database owner, which bypasses Row Level Security: the
 password stays in secrets or .env, never in the website.

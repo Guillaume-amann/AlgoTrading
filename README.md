@@ -72,7 +72,7 @@ an export.
 
 ```
 Yahoo Finance ──DataFetching/sync_market_data──▶ Supabase ──▶ initial_state, optimise_portfolio (read)
-                                                     │  ◀── publish_track_record (fund_nav, fund_holdings, Guest transactions)
+                                                     │  ◀── publish_track_record (fund_nav, fund_holdings, the Demo account)
                                                      └──Database/export_cache──▶ Database/cache/*.csv ──▶ Instruments (C++)
 ```
 
@@ -81,14 +81,16 @@ Yahoo Finance ──DataFetching/sync_market_data──▶ Supabase ──▶ in
 | `assets` | every instrument and its currency: equities, ETFs, the fund (`INICIO`), cash (`EUR`, `USD`), exchange rates (`EURUSD=X`), options (underlying, strike, expiry), bonds (coupon, maturity) | `sync_market_data.py`, `import_legacy.py` |
 | `asset_prices` | daily open/high/low/close, adjusted close, volume, in the asset's currency | `sync_market_data.py` |
 | `option_quotes` | option-chain snapshots: last, bid/ask, volume, open interest, IV | `sync_market_data.py --options` |
-| `portfolio_trades` | each client's trades, one portfolio per client, with the currency of their amount. The Guest demo client owns the AlgoTrading history | `import_legacy.py`, `record_trade()` in SQL |
-| `fund_nav`, `fund_holdings`, the Guest's `client_transactions` | the fund on the website: the Guest's real track record | `publish_track_record.py` |
+| `portfolio_trades` | each client's trades, one portfolio per client, with the currency of their amount. The Demo account owns the AlgoTrading history | `import_legacy.py`, `record_trade()` in SQL |
+| `fund_nav`, `fund_holdings`, the Demo account's `client_transactions`, `profiles.is_demo` | the fund on the website: the Demo account's real track record | `publish_track_record.py` |
 
-**The Guest demo client is the fund.** `publish_track_record.py` values all of the Guest's
+**The Demo account is the fund.** `publish_track_record.py` values all of the Demo account's
 trades in EUR and publishes its portfolio as the Inicio fund: a time-weighted NAV (base 100 on
 the first trade, 2 Sept 2024) next to the MSCI World (`EUNL.DE`), today's positions as the
-holdings, and the money the Guest actually put in as its subscriptions, so units × NAV is the
-real portfolio value. Other clients' units are recomputed at that NAV. `initial_state.py` uses
+holdings, and the money its trades put in as its subscriptions, plus €10,000 at inception and
+€5,000 a year ago (`core/track_record.DEMO_SUBSCRIPTIONS`), so units × NAV is its value. It
+flags that account `profiles.is_demo`: the public preview (`dashboard.html?preview=1`, where it
+appears as "Guest") shows exactly that account. Accounts people register start empty. Other clients' units are recomputed at that NAV. `initial_state.py` uses
 the same functions (`core/positions.py`) from the same first trade, so its returns, VaR and
 drawdowns describe the same track record.
 
@@ -102,7 +104,7 @@ Cash is an asset per currency; a purchase paid from the portfolio's cash is two 
 **Where it runs.** [`.github/workflows/market-data.yml`](.github/workflows/market-data.yml),
 every weekday at 22:30 UTC: sync, then publish. It needs three secrets in **this** repository
 (secrets don't carry across repositories): `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD`
-(the same values as the site repository's) and `DEMO_CLIENT_EMAIL` (the Guest account). Run by
+(the same values as the site repository's) and `DEMO_CLIENT_EMAIL` (the Demo account's email). Run by
 hand (*Actions → Market data → Run workflow*) it can also do the one-off import, reload prices
 from a date, or snapshot option chains.
 
@@ -110,10 +112,10 @@ To run the Python apps on your machine, copy `.env.example` to `.env` (git-ignor
 the same three settings, then `pip install -r requirements.txt`. The password connects as the
 database owner: it lives in secrets and `.env`, nowhere else.
 
-**First load.** The site's migration must be applied and the Guest account must exist. Then
+**First load.** The site's migration must be applied and the Demo account must exist (Supabase: Authentication → Users → Add user). Then
 run the workflow by hand with *import_legacy* ticked: it loads `Database/legacy/` (the asset list
-and the Guest's trades, `trades.csv`), backfills prices from 2024-01-01 and publishes the track
-record. The import replaces all of the Guest's trades, so run it once, before recording new
+and the Demo account's trades, `trades.csv`), backfills prices from 2024-01-01 and publishes the track
+record. The import replaces all of the Demo account's trades, so run it once, before recording new
 ones; then delete `Database/legacy/`.
 
 **Day to day** (on your machine):
@@ -132,7 +134,7 @@ new holdings.
 **New asset**: `sync_market_data.py --add ASML.AS` (any Yahoo symbol). **Option chain**:
 `sync_market_data.py --options AAPL [--max-expiries 4]`; each snapshot adds a row per contract,
 so pick the underlyings you need. **New trade** (Supabase SQL editor):
-`select record_trade('<guest email>', 'AIR.PA', '2026-12-01', p_amount => 40);`
+`select record_trade('<demo account email>', 'AIR.PA', '2026-12-01', p_amount => 40);`
 (or `p_quantity => 3`; negative = sell; `p_currency => 'EUR'` when the amount isn't in the
 asset's currency; symbol `'EUR'` for cash).
 

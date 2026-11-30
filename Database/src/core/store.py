@@ -10,6 +10,7 @@ symbols and pandas objects; asset ids never leave this module.
     fund_holdings        publish_holdings  load_holdings
     fund_nav,            publish_fund_nav  replace_client_transactions
     client_transactions  reprice_client_transactions
+    profiles             mark_demo_account
 
 Currencies: prices are stored in each asset's own currency (assets.currency). Pass
 currency="EUR" to load_prices / load_trades to get everything converted at each
@@ -420,6 +421,15 @@ def replace_client_transactions(conn, client: str, transactions: pd.DataFrame) -
              for d, t, a, u in transactions[["trade_date", "type", "amount", "units"]].itertuples(index=False)],
             template="(%s::uuid, %s, %s, %s, %s, public.fund_asset_id())", page_size=1000)
     return len(transactions)
+
+
+def mark_demo_account(conn, client: str) -> None:
+    """Flag `client` as the Demo account (profiles.is_demo), the one the public preview shows."""
+    user = client_id(conn, client)
+    with conn.cursor() as cur:
+        cur.execute("update public.profiles set is_demo = false where is_demo and id <> %s::uuid", (user,))
+        cur.execute("""insert into public.profiles (id, is_demo) values (%s::uuid, true)
+                       on conflict (id) do update set is_demo = true""", (user,))
 
 
 def reprice_client_transactions(conn, except_client: str | None = None) -> tuple[int, int]:
