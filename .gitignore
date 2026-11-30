@@ -13,11 +13,8 @@ __pycache__/
 .ipynb_checkpoints/
 _build/
 
-# Separate repositories that live inside this folder ----------------------------
-# Each has its own .git and GitHub remote, so this repo leaves them alone.
-# github.com/Guillaume-amann/Quantum
-/scripts/Quantum/
-# github.com/Guillaume-amann/PythonForFinance
-/scripts/PortfolioOptimisation/
-# The website, published from the guillaume-amann.github.io repository
-/guillaume-amann.github.io-main/
+# Nested repository ------------------------------------------------------------
+# Quantum has its own .git and remote (github.com/Guillaume-amann/Quantum);
+# this repo ignores it. AlgoTrading itself is ignored by the site repo
+# (guillaume-amann.github.io) that contains it.
+/Quantum/
