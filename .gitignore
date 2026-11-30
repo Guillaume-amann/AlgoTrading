@@ -1,6 +1,6 @@
 # Secrets ----------------------------------------------------------------------
-# Local credentials, e.g. a Supabase service_role key for a data-sync script.
-# The website only uses the public key in assets/js/config.js.
+# Supabase database password for local runs; see .env.example. In GitHub Actions the
+# same settings come from repository secrets. The website only uses the public key.
 .env
 
 # OS & editor ------------------------------------------------------------------
@@ -12,6 +12,8 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 _build/
+# CSVs exported from Supabase for the C++ tools (Database/src/app/export_cache.py)
+Database/cache/
 
 # Nested repository ------------------------------------------------------------
 # Quantum has its own .git and remote (github.com/Guillaume-amann/Quantum);
