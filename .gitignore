@@ -1,5 +1,23 @@
+# Secrets ----------------------------------------------------------------------
+# Local credentials, e.g. a Supabase service_role key for a data-sync script.
+# The website only uses the public key in assets/js/config.js.
 .env
-**/.DS_Store
+
+# OS & editor ------------------------------------------------------------------
+.DS_Store
 .vscode/
-/data
-/scripts/Quantum/.git/.git
+
+# Build outputs & caches -------------------------------------------------------
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+_build/
+
+# Separate repositories that live inside this folder ----------------------------
+# Each has its own .git and GitHub remote, so this repo leaves them alone.
+# github.com/Guillaume-amann/Quantum
+/scripts/Quantum/
+# github.com/Guillaume-amann/PythonForFinance
+/scripts/PortfolioOptimisation/
+# The website, published from the guillaume-amann.github.io repository
+/guillaume-amann.github.io-main/
